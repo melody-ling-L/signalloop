@@ -1,0 +1,2 @@
+# SignalLoop 每周一 08:00（使用机器本地时区）
+0 8 * * 1 cd "/Users/melody/AI gen/SignalLoop" && /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 -m w1_slice.pipeline --quiet >> "/Users/melody/AI gen/SignalLoop/runs/cron.log" 2>&1

@@ -1,0 +1,13 @@
+# 密钥与本地环境 —— 绝不提交
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 运行态 / 日志(非作品集证据;reports/trend.md 已是可读产物)
+runs/
+*.log
+
+# 注:reports/ 与 eval/ 会被提交 —— 它们是作品集的"证据"链接目标

@@ -1,0 +1,7 @@
+# SignalLoop — 核心依赖
+# requests 自带 certifi 证书链,避开 python.org 构建 urllib 的 SSL 证书坑
+requests>=2.31
+
+# 可选(W2 Langfuse 云端追踪):不装也能跑,只写本地 runs/history.jsonl
+# 当前官方 Python SDK 为 v4;本实现同时兼容旧 v2 trace API。
+# langfuse>=4,<5

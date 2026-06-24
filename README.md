@@ -20,6 +20,26 @@ SignalLoop 把"每周手动刷 HN / GitHub / changelog 找竞品动向和用户�
 - **T1 分类评测 100% 是 18 条清晰种子集上的 sanity check,不是 headline** —— 真正难度靠"人工驳回 → 硬样本回流评测集"持续注入(`review.py`)。
 - **合规优先于源数量** —— 读完 Reddit 的 Responsible Builder Policy(数据留存义务)后**主动跳过 Reddit**;管道用 graceful degradation 设计,缺源不崩。
 
+## Current status(当前状态)
+
+**已落地并测试:**
+- [x] W1 单源闭环:GitHub Issues + Hacker News → DeepSeek 抽取 → 带证据周报
+- [x] 加固:两轮对抗式复查 **36 项(27+9)全修**(prompt injection、响应防御、限流退避、降级等)
+- [x] W2 多源 + GitHub 分页 + 去重 + 主题去重(确定性 Jaccard 合并)
+- [x] 可观测双轨:本地 `runs/history.jsonl` + **Langfuse v4 云端 trace(已实跑)**
+- [x] 趋势报告 + cron / launchd 定时调度配置(`deploy/`)
+- [x] 评测驱动:T1 分类评测(18 条种子)+ **人工驳回 → 硬样本回流闭环(已验证)**
+- [x] **89 项单测**(零网络 / 零密钥)
+- [x] 投递材料:PRD / 架构 / 评测集 / demo 脚本 / 失败复盘 + 简历 bullet / one-pager / mock Q&A
+
+**尚未做(如实列出):**
+- [ ] 评测集从 18 条种子扩到 ~100(靠每周回流持续累积,不一次性手填)
+- [ ] T2 痛点抽取 / T3 证据真实性评测(目前只实现 T1 分类)
+- [ ] 语义级去重(当前为证据重叠级,抓不住"不同证据、同语义"的近重复)
+- [ ] 完整版编排(OpenClaw 子 Agent + 浏览器采集 + 多视角评审)—— 当前为 Python + cron 纵切
+- [ ] Reddit 真实运行(代码就绪;因 Responsible Builder Policy 留存义务主动跳过)
+- [ ] 3 分钟 demo 录制 + 5 人试用反馈
+
 ## 设计护栏(methodology)
 
 - **无证据不出结论**;每条结论挂可点击原文,引用经二次校验(无效引用率纳入指标)。

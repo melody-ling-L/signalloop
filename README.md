@@ -1,8 +1,50 @@
-# SignalLoop · AI 应用 / Agent 产品情报台
+# SignalLoop · AI 产品情报台 (AI Product Intelligence Pipeline)
 
-> 真实问题 → Agent 自动执行 → 证据可追溯 → 人工审批 → 评测指标 → 按反馈迭代
+**An evidence-grounded weekly competitive-intelligence pipeline for AI product managers — every insight is traceable to a cited source, human-approved before any action, and continuously eval-checked.**
 
-一份给 **AI 应用 / Agent 产品 PM** 岗位准备的作品集项目。技术栈:OpenClaw(浏览器 + 定时 + 子 Agent)+ DeepSeek(抽取与评审)+ Langfuse(可观测/评测)。
+SignalLoop 把"每周手动刷 HN / GitHub / changelog 找竞品动向和用户痛点"自动化成一条可复现管道:
+**真实问题 → 自动采集(官方 API)→ 去重 / 质量门 → DeepSeek 抽取(带可点击原文证据)→ 人工审批 → 评测指标 → 按反馈迭代**。
+
+> 给 **AI 应用 / Agent 产品 PM** 岗位准备的作品集项目。
+> 技术栈:Python(`requests`,零爬虫、只用官方 API)· DeepSeek(OpenAI 兼容,抽取 + 分类)· Langfuse(可选云端追踪)· cron / launchd(定时调度)。
+
+## Status & findings(状态与发现)
+
+**最近一次真实运行 [`run_20260623_102219`](reports/cursor-weekly-2026-06-23-run_20260623_102219.md)**:
+57 信号 → 19 结论 · 证据覆盖 **100%** · 无效引用率 **0%** · 单次 **≈$0.005 / ~19s** · 单测 **89 项全过** · 两轮对抗式复查共修 **36 项**(27 + 9)。
+
+诚实的、值得讲的发现(badcases 与 limitations 与结论一起公开):
+
+- **光靠 prompt 修不掉 LLM 的"主题过度碎片化"** —— 同一事实被按 type 拆成多条,跨运行重复率在 **12%–38%** 间剧烈波动且不可控;必须加一步**确定性的证据 Jaccard 合并**(合并后高重叠对每次稳定归零)。Prompt 是必要不充分。
+- **人工审核者的知识可能比 Agent 现采的数据更旧** —— 一条 90% 置信的"SpaceX 收购 Cursor"洞察差点被(基于过时认知的)审核者当假新闻驳回,而它是真的;**证据链不只给模型纠错,也给人纠错**。
+- **T1 分类评测 100% 是 18 条清晰种子集上的 sanity check,不是 headline** —— 真正难度靠"人工驳回 → 硬样本回流评测集"持续注入(`review.py`)。
+- **合规优先于源数量** —— 读完 Reddit 的 Responsible Builder Policy(数据留存义务)后**主动跳过 Reddit**;管道用 graceful degradation 设计,缺源不崩。
+
+## 设计护栏(methodology)
+
+- **无证据不出结论**;每条结论挂可点击原文,引用经二次校验(无效引用率纳入指标)。
+- **人在环中**:审批前对外动作 = **0**(只读公开 API、只生成草稿)。
+- **可复现**:不可变周报快照(`-run_id` 命名)、合并前/后指标在同一次运行内部计算、运行历史落 `runs/history.jsonl`。
+- **健壮**:单源 / 单条失败隔离;抽取失败降级为"仅原始信号周报"(采集成功就一定有产出)。
+- **prompt injection 纵深防御**:不可信文本以 `<signals>` 数据隔离 + 去指令化 + 输出侧降权,人工审核为最终防线。
+
+## 仓库结构
+
+```text
+SignalLoop/
+├── w1_slice/            # 管道代码 + 89 项单测
+│   ├── collectors/      # github · hackernews · reddit(可选)
+│   ├── pipeline.py extract.py report.py process.py
+│   ├── eval.py review.py observability.py trend.py
+│   └── tests/
+├── reports/             # 不可变周报快照 + eval-results + trend(作品集证据)
+├── eval/                # 评测种子集 + 驳回回流候选
+├── portfolio/           # 06–09 投递 / 面试材料
+├── examples/            # 实验方案 worked example
+├── deploy/              # cron + launchd 定时配置
+├── 01–05*.md            # PRD / 架构 / 评测集 / demo / 失败复盘
+└── RUN.md  requirements.txt
+```
 
 ## 它解决什么
 
@@ -14,7 +56,7 @@ AI 产品 PM 每周要手动刷 HN / Reddit / 各家 changelog / 定价页,才�
 |---|---|---|
 | 1 | [01-PRD.md](01-PRD.md) | 一页 PRD:问题、用户、JTBD、范围、指标、风险 |
 | 2 | [02-architecture.md](02-architecture.md) | 工作流架构图 + 组件 + 数据模型 + Agent 编排 |
-| 3 | [03-eval-set.md](03-eval-set.md) | 100 条评测集:任务定义、标注规范、指标、结果表 |
+| 3 | [03-eval-set.md](03-eval-set.md) | 评测闭环:种子集、回流候选、指标口径、结果表 |
 | 4 | [04-demo-script.md](04-demo-script.md) | 3 分钟真实运行演示脚本(逐镜头) |
 | 5 | [05-failure-retro.md](05-failure-retro.md) | 失败案例 + 迭代复盘(含一个填好的范例) |
 
@@ -37,7 +79,7 @@ AI 产品 PM 每周要手动刷 HN / Reddit / 各家 changelog / 定价页,才�
 - 🔁 [05-failure-retro.md](05-failure-retro.md) §2 — 取自真实运行的三个失败案例 + 过度碎片化修复的多轮 before/after 数据
 - 📈 [reports/trend.md](reports/trend.md) + `runs/history.jsonl` —(W2)运行历史与跨周趋势
 - ⏰ [deploy/](deploy/) — 已校验的 cron 示例与 macOS launchd 周调度配置
-- 🧪 [reports/eval-results.md](reports/eval-results.md) + [eval/eval_set.jsonl](eval/eval_set.jsonl) — T1 分类评测(种子 18 条真实信号,准确率 100%,含 3 条 Show HN 困难样本验证修复)
+- 🧪 [reports/eval-results.md](reports/eval-results.md) + [eval/eval_set.jsonl](eval/eval_set.jsonl) — T1 分类评测(种子 18 条真实信号,**sanity check 准确率 100%**;含 3 条 Show HN 困难样本验证修复,不包装成大样本结论)
 - 🔁 [w1_slice/review.py](w1_slice/review.py) + `eval/candidates.jsonl` — 人工驳回 → 硬样本回流评测集的闭环(已用真实报告验证,6 条候选)
 
 **演进**:W1 = 单源闭环 → 加固(对抗式复查 27 项全修)→ W2 = 多源(+Reddit)、分页、可观测、趋势、调度 → 评测驱动(T1 分类评测 + 人工驳回回流)。

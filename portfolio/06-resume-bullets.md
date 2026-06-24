@@ -6,15 +6,15 @@
 
 ## SignalLoop（主项目）
 
-**SignalLoop — AI 产品竞品与用户之声情报自动化** | Python · DeepSeek · Langfuse · OpenClaw  
+**SignalLoop — AI 产品竞品与用户之声情报自动化** | Python · DeepSeek · Langfuse · cron/launchd  
 *个人作品集 · 2026*
 
 - 为 AI 应用 PM 构建**周频竞品情报管道**：GitHub Issues + Hacker News 公开信号自动采集 → DeepSeek 抽取痛点/竞品动作 → **带可点击原文证据**的 Markdown 周报；真实运行 **57 信号 → 19 结论**，证据覆盖率 **100%**，引用二次校验幻觉率 **0%**，单次 LLM 成本 **≈$0.005**、总耗时 **≈20s**
-- 设计**宁缺毋滥**质量门与主题去重（Jaccard 合并重叠结论，22→19）；人工 Approve/Reject gate + 驳回样本经 `review.py` **硬回流评测集**；T1 分类评测种子 **18 条准确率 100%**
+- 设计**宁缺毋滥**质量门与主题去重（Jaccard 合并重叠结论，22→19）；人工 Approve/Reject gate + 驳回样本经 `review.py` **硬回流评测集**；T1 分类种子集 **18 条 sanity check 100%**（明确不包装成大样本结论）
 - 工程化：**89 项单测**（零网络/零密钥）；可观测双轨——本地 `runs/history.jsonl` + **Langfuse v4** 云端 trace（`signalloop-weekly`）；单源失败隔离、LLM 失败降级为原始信号周报
 - 合规与 scoping：官方 API 优先、Prompt injection 纵深防御、**审批前零对外动作**；Reddit 源已实现但**主动跳过接入**（Responsible Builder Policy 留存成本 > 作品集收益——可主动讲取舍）
 
-**可量化亮点（背 3 个）**：100% 证据覆盖 · 0 幻觉 · 89 测试 · 两轮对抗式复查 27 项加固
+**可量化亮点（背 3 个）**：100% 证据覆盖 · 0 幻觉 · 89 测试 · 两轮对抗式复查 36 项加固（27+9）
 
 ---
 

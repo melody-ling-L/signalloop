@@ -1,5 +1,7 @@
 # 架构 · SignalLoop
 
+> **目标架构 vs 已落地(如实声明)**:本文是 SignalLoop 的**完整目标架构**。当前已实现并测试的是其**核心纵切**——单次 DeepSeek 抽取 + 确定性合并 + T1 评测 + 带证据周报,由 **Python 管道 + cron / launchd** 驱动(见 [`w1_slice/`](w1_slice/)、[RUN.md](RUN.md))。图中的 **OpenClaw 编排 / 浏览器采集 / 多子 Agent 评审** 是完整版设计选型、**尚未接入**。投递版只呈现"可运行纵切 + 清晰目标架构",不把规划当已交付。
+
 ## 1. 工作流总览
 
 ```mermaid

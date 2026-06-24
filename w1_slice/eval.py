@@ -126,6 +126,7 @@ def render_eval_md(metrics: dict[str, Any], n_seed: int, n_backflow: int) -> str
     L = ["# 🧪 SignalLoop 评测结果 · T1 分类", ""]
     L.append(f"- 样本:**{metrics['total']}** 条(种子 {n_seed} + 回流 {n_backflow})")
     L.append(f"- **准确率:{metrics['accuracy']:.1%}**  ·  宏平均 F1:{metrics['macro_f1']:.3f}")
+    L.append("- 口径:这是种子集 sanity check,用于验证 taxonomy 与已知失败修复,不包装成大样本结论。")
     L.append("")
     L.append("| 类型 | Precision | Recall | F1 | 样本数 |")
     L.append("|---|---|---|---|---|")
@@ -147,7 +148,7 @@ def render_eval_md(metrics: dict[str, Any], n_seed: int, n_backflow: int) -> str
     L.append("")
     L.append(
         "_类别分布反映真实采集窗口(本期竞品/并购信号偏多、定价偏少);小样本类指标仅供参考,"
-        "评测集会随人工驳回回流(`review.py`)逐步补齐至 100 条。_"
+        "评测集会随人工驳回回流(`review.py`)持续扩充并变难。_"
     )
     return "\n".join(L)
 

@@ -51,7 +51,7 @@ flowchart LR
 | LLM 成本 / 耗时 | **≈$0.005** · **≈19s** |
 | 单测 | **89** 项全过 |
 | Langfuse | **`signalloop-weekly`** trace 已推送 |
-| T1 分类评测（种子） | **18 条 · 准确率 100%** |
+| T1 分类评测（种子 sanity check） | **18 条 · 准确率 100%**（小样本基线,不作大样本结论） |
 
 *Reddit：代码已实现，**作品集阶段主动不配置 key**（graceful skip + 合规 scoping 叙事）。*
 

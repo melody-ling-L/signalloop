@@ -98,7 +98,7 @@
 
 - 周报 checkbox「驳回 → 回流评测集」
 - 或演示：`python3 -m w1_slice.review reject ins_007 --reason "..."` 
-- 闪 `03-eval-set.md` / `reports/eval-results.md`（18 条种子 **100% 准确率**）
+- 闪 `03-eval-set.md` / `reports/eval-results.md`（18 条种子 **sanity check 100%**,主线是回流变难）
 
 **记住：** **人在环中** + **Reject 是产品输入**，不是失败。
 

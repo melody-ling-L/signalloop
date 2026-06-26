@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from ..eval import compute_metrics, load_eval_set
+from ..generate import _gather, render_proposal_md
 from ..review import backflow, parse_appendix, parse_decisions
 from ..schema import INSIGHT_TYPES
 
@@ -50,7 +51,7 @@ def test_compute_metrics():
 
 SAMPLE_REPORT = """# 📡 SignalLoop 周报 · Cursor
 
-> 窗口:2026-06-16 → 2026-06-23  ·  运行 `run_test123`  ·  生成于 ...
+> 窗口:2026-06-16 → 2026-06-23  ·  运行 `run_20260101_120000`  ·  生成于 ...
 
 ### 1. 😖 痛点 · 编辑器卡顿严重
 - **证据**:[HN·sig_aaaa1111](https://news.ycombinator.com/item?id=1) · [GH·sig_bbbb2222](https://github.com/x/y/issues/1)
@@ -101,7 +102,7 @@ def test_parse_appendix():
 
 def test_backflow():
     print("[5] 回流:仅被驳回结论的证据 → 候选")
-    decisions, candidates = backflow(SAMPLE_REPORT, "run_test123")
+    decisions, candidates = backflow(SAMPLE_REPORT, "run_20260101_120000")
     check("决策记录 2 条(待决不计)", len(decisions) == 2, str(len(decisions)))
     check("候选来自被驳回的 ins_001", all(c["from_insight"] == "ins_001" for c in candidates))
     check("候选 2 条(ins_001 的两条证据)", len(candidates) == 2, str(len(candidates)))
@@ -112,9 +113,41 @@ def test_backflow():
     check("采纳的 ins_002 不进候选", "sig_cccc3333" not in cand)
 
 
+def test_generate_gather():
+    print("[6] generate._gather:默认只取已采纳 + --insight 可指定")
+    run_id, targets = _gather(SAMPLE_REPORT, None)
+    check("run_id 解析", run_id == "run_20260101_120000")
+    check("默认只返回已采纳的 ins_002", len(targets) == 1 and targets[0]["ins_id"] == "ins_002")
+    _, t2 = _gather(SAMPLE_REPORT, "ins_001")  # 指定可绕过审批
+    check("--insight 指定返回 ins_001", len(t2) == 1 and t2[0]["ins_id"] == "ins_001")
+    ev = {e["id"]: e for e in t2[0]["evidence_signals"]}
+    check("证据带回原文文本(从附录)", ev.get("sig_aaaa1111", {}).get("text") == "卡顿严重,打开大文件就转圈")
+
+
+def test_render_proposal():
+    print("[7] generate.render_proposal_md:证据由代码插入 + 草稿标记 + checkbox")
+    insight = {
+        "ins_id": "ins_001", "type": "pain_point", "summary": "编辑器卡顿",
+        "evidence_signals": [{"id": "sig_x", "url": "https://example.com/x", "text": "卡顿"}],
+    }
+    proposal = {
+        "decision_type": "prd", "title": "解决大文件卡顿", "hypothesis": "若优化渲染则卡顿下降",
+        "target_users": "重度大文件用户", "interventions": ["虚拟滚动", "增量渲染"],
+        "north_star": "大文件下 P95 输入延迟", "guardrails": ["小文件不退化"],
+        "success_criteria": "延迟降至「目标」", "risks": ["样本偏技术用户"],
+        "open_questions": ["North Star 用 P95 还是 P99?"],
+    }
+    md = render_proposal_md(insight, proposal, "run_20260101_120000")
+    check("证据 url 由代码插入", "https://example.com/x" in md)
+    check("标注为自动生成 + 草稿", "自动生成" in md and "草稿" in md)
+    check("含审批前零对外动作声明", "未触发任何对外动作" in md)
+    check("开放问题渲染为 checkbox", "- [ ] North Star 用 P95 还是 P99?" in md)
+    check("零幻觉引用声明", "证据链接由代码插入" in md)
+
+
 def main():
     for fn in [test_eval_set_integrity, test_compute_metrics, test_parse_decisions,
-               test_parse_appendix, test_backflow]:
+               test_parse_appendix, test_backflow, test_generate_gather, test_render_proposal]:
         fn()
     print(f"\n结果:{PASS} 通过 / {FAIL} 失败")
     raise SystemExit(1 if FAIL else 0)

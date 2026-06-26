@@ -1,7 +1,7 @@
 # SignalLoop · Mock 面试高频追问
 
 > 口径基准：真实运行 [`run_20260623_102219`](../reports/cursor-weekly-2026-06-23-run_20260623_102219.md)。  
-> 数字锚点：**62→57 信号 · 22→19 结论 · 100% 证据覆盖 · 0% 无效引用 · $0.00506 · 约 19s · 89 项测试**。
+> 数字锚点：**62→57 信号 · 22→19 结论 · 100% 证据覆盖 · 0% 无效引用 · $0.00506 · 约 19s · 98 项测试**。
 
 ---
 
@@ -77,7 +77,7 @@
 
 - 本次有效来源：GitHub Issues 4 条、HN 53 条
 - Reddit：代码已实现；无凭据时 graceful skip
-- 89 项离线测试包含 Reddit listing 解析；真实无凭据运行验证 graceful skip
+- 98 项离线测试包含 Reddit listing 解析；真实无凭据运行验证 graceful skip
 
 ### 深挖追问
 
@@ -98,7 +98,7 @@
 - 不可变运行快照：`run_20260623_102219`
 - 人工 Reject 可回流 `eval/candidates.jsonl`
 - 本地 `history.jsonl` + Langfuse `signalloop-weekly`
-- 89 项测试；T1 种子集 18 条
+- 98 项测试；T1 种子集 18 条
 
 ### 深挖追问
 

@@ -11,7 +11,7 @@ SignalLoop 把"每周手动刷 HN / GitHub / changelog 找竞品动向和用户�
 ## Status & findings(状态与发现)
 
 **最近一次真实运行 [`run_20260623_102219`](reports/cursor-weekly-2026-06-23-run_20260623_102219.md)**:
-57 信号 → 19 结论 · 证据覆盖 **100%** · 无效引用率 **0%** · 单次 **≈$0.005 / ~19s** · 单测 **89 项全过** · 两轮对抗式复查共修 **36 项**(27 + 9)。
+57 信号 → 19 结论 · 证据覆盖 **100%** · 无效引用率 **0%** · 单次 **≈$0.005 / ~19s** · 单测 **98 项全过** · 两轮对抗式复查共修 **36 项**(27 + 9)。
 
 诚实的、值得讲的发现(badcases 与 limitations 与结论一起公开):
 
@@ -29,7 +29,8 @@ SignalLoop 把"每周手动刷 HN / GitHub / changelog 找竞品动向和用户�
 - [x] 可观测双轨:本地 `runs/history.jsonl` + **Langfuse v4 云端 trace(已实跑)**
 - [x] 趋势报告 + cron / launchd 定时调度配置(`deploy/`)
 - [x] 评测驱动:T1 分类评测(18 条种子)+ **人工驳回 → 硬样本回流闭环(已验证)**
-- [x] **89 项单测**(零网络 / 零密钥)
+- [x] **信号 → 决策闭环**:`generate.py` 从已采纳洞察一键生成 PRD/实验草稿(LLM 产判断、**证据链接由代码插入,零幻觉引用**)
+- [x] **98 项单测**(零网络 / 零密钥)
 - [x] 投递材料:PRD / 架构 / 评测集 / demo 脚本 / 失败复盘 + 简历 bullet / one-pager / mock Q&A
 
 **尚未做(如实列出):**
@@ -52,10 +53,10 @@ SignalLoop 把"每周手动刷 HN / GitHub / changelog 找竞品动向和用户�
 
 ```text
 SignalLoop/
-├── w1_slice/            # 管道代码 + 89 项单测
+├── w1_slice/            # 管道代码 + 98 项单测
 │   ├── collectors/      # github · hackernews · reddit(可选)
 │   ├── pipeline.py extract.py report.py process.py
-│   ├── eval.py review.py observability.py trend.py
+│   ├── eval.py review.py generate.py observability.py trend.py
 │   └── tests/
 ├── reports/             # 不可变周报快照 + eval-results + trend(作品集证据)
 ├── eval/                # 评测种子集 + 驳回回流候选
@@ -93,7 +94,7 @@ AI 产品 PM 每周要手动刷 HN / Reddit / 各家 changelog / 定价页,才�
 
 已跑通真实数据,以下是可直接展示的产出:
 
-- 🟢 [w1_slice/](w1_slice/) — 可运行管道;跑法见 [RUN.md](RUN.md)。单测 **89 项**([test_w1](w1_slice/tests/test_w1.py) 39 + [test_w2](w1_slice/tests/test_w2.py) 24 + [test_eval](w1_slice/tests/test_eval.py) 26)
+- 🟢 [w1_slice/](w1_slice/) — 可运行管道;跑法见 [RUN.md](RUN.md)。单测 **98 项**([test_w1](w1_slice/tests/test_w1.py) 39 + [test_w2](w1_slice/tests/test_w2.py) 24 + [test_eval](w1_slice/tests/test_eval.py) 35)
 - 📄 [reports/cursor-weekly-2026-06-23-run_20260623_102219.md](reports/cursor-weekly-2026-06-23-run_20260623_102219.md) — 不可变真实周报快照(57 信号 → 19 结论,100% 证据覆盖,无效引用率 0%,单次 $0.00506);[日期版](reports/cursor-weekly-2026-06-23.md)为 latest。与打包材料(06/07/08/09)同 run,数字一致
 - 🧪 [examples/experiment-cursor-churn.md](examples/experiment-cursor-churn.md) — 历史 worked example(`run_092022`),从候选结论 `ins_013` 生成并明确标注版本;不与头条 run 混算
 - 🔁 [05-failure-retro.md](05-failure-retro.md) §2 — 取自真实运行的三个失败案例 + 过度碎片化修复的多轮 before/after 数据
@@ -101,8 +102,9 @@ AI 产品 PM 每周要手动刷 HN / Reddit / 各家 changelog / 定价页,才�
 - ⏰ [deploy/](deploy/) — 已校验的 cron 示例与 macOS launchd 周调度配置
 - 🧪 [reports/eval-results.md](reports/eval-results.md) + [eval/eval_set.jsonl](eval/eval_set.jsonl) — T1 分类评测(种子 18 条真实信号,**sanity check 准确率 100%**;含 3 条 Show HN 困难样本验证修复,不包装成大样本结论)
 - 🔁 [w1_slice/review.py](w1_slice/review.py) + `eval/candidates.jsonl` — 人工驳回 → 硬样本回流评测集的闭环(已用真实报告验证,6 条候选)
+- 🧩 [w1_slice/generate.py](w1_slice/generate.py) + [examples/generated/](examples/generated/) — 从已采纳洞察自动生成 PRD/实验草稿(**证据由代码插入,零幻觉引用**);已用 `run_102219` 的 #1 流失洞察真实生成
 
-**演进**:W1 = 单源闭环 → 加固(对抗式复查 27 项全修)→ W2 = 多源(+Reddit)、分页、可观测、趋势、调度 → 评测驱动(T1 分类评测 + 人工驳回回流)。
+**演进**:W1 = 单源闭环 → 加固(对抗式复查 **36 项**全修)→ W2 = 多源(+Reddit)、分页、可观测、趋势、调度 → 评测驱动(T1 分类 + 驳回回流)→ **信号→决策(`generate.py` 自动起草 PRD/实验)**。
 
 ## 填空约定
 
